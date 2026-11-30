@@ -9,6 +9,27 @@
 // - Dark mode button (#themeBtn): switch data-bs-theme on <html>
 //   between "light" and "dark", change its text, and update aria-pressed.
 
+const pageTitle = document.querySelector("#pageTitle");
+pageTitle.textContent = "UTM Cafe";
+
+// Hide and show the welcome note
+const noteBtn = document.querySelector("#noteBtn");
+const note = document.querySelector("#note");
+
+noteBtn.addEventListener("click", () => {
+  note.classList.toggle("d-none");
+
+  const isHidden = note.classList.contains("d-none");
+
+  if (isHidden) {
+    noteBtn.textContent = "Show note";
+  } else {
+    noteBtn.textContent = "Hide note";
+  }
+
+  noteBtn.setAttribute("aria-expanded", !isHidden);
+});
+
 // PART C: CARDS FROM THE ARRAY
 // - priceLabel(price): "Free" if 0, "Under $5" if less than 5, else "$" + price.
 // - cardHTML(item): returns the HTML for one card
