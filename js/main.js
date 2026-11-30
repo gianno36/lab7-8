@@ -59,6 +59,11 @@ themeBtn.addEventListener("click", () => {
 
 const tourList = document.querySelector("#tourList");
 
+const savedCount = document.querySelector("#savedCount");
+
+const savedItems = [];
+
+
 function priceLabel(price) {
   if (price === 0) {
     return "Free";
@@ -70,6 +75,9 @@ function priceLabel(price) {
 }
 
 function cardHTML(item) {
+
+  const isSaved = savedItems.includes(item.id);
+
   return `
     <div class="col-12 col-md-6 col-lg-4">
       <div class="card h-100">
@@ -83,10 +91,10 @@ function cardHTML(item) {
 
           <button
             type="button"
-            class="btn-subtle theme-secondary save-btn"
+            class="btn-subtle theme-secondary save-btn ${isSaved ? "is-saved" : ""}"
             data-id="${item.id}"
-            aria-pressed="false">
-            Save
+            aria-pressed="${isSaved}">
+            ${isSaved ? "Saved" : "Save"}
           </button>
 
         </div>
@@ -95,8 +103,38 @@ function cardHTML(item) {
   `;
 }
 
-// Draw all menu cards on the page
-tourList.innerHTML = items.map(cardHTML).join("");
+tourList.addEventListener("click", (event) => {
+
+  const button = event.target.closest(".save-btn");
+
+  if (!button) {
+    return;
+  }
+
+  const id = Number(button.dataset.id);
+
+  if (savedItems.includes(id)) {
+
+    const index = savedItems.indexOf(id);
+    savedItems.splice(index, 1);
+
+    button.classList.remove("is-saved");
+    button.textContent = "Save";
+    button.setAttribute("aria-pressed", "false");
+
+  } else {
+
+    savedItems.push(id);
+
+    button.classList.add("is-saved");
+    button.textContent = "Saved";
+    button.setAttribute("aria-pressed", "true");
+
+  }
+
+  savedCount.textContent = savedItems.length;
+
+});
 
 // PART D: FILTER AND SEARCH
 // - Two state variables: activeCategory and query.
@@ -104,3 +142,67 @@ tourList.innerHTML = items.map(cardHTML).join("");
 // - Category buttons (.filter-btn) set activeCategory, move is-active and aria-pressed.
 // - #searchBox (input event) sets query. Ignore capital letters.
 // - #count shows "Showing 3 of 8 items". If nothing matches, show a message.
+
+const filterbtn = document.querySelectorAll(".filter-btn");
+const searchBox = document.querySelector("#searchBox");
+const count = document.querySelector("#count");
+
+let activeCategory = "All";
+let query = "";
+
+function update() {
+
+  const shown = items.filter((item) => {
+
+    const matchCategory =
+      activeCategory === "All" ||
+      item.category === activeCategory;
+
+    const matchSearch =
+      item.title.toLowerCase().includes(query);
+
+    return matchCategory && matchSearch;
+
+  });
+
+  tourList.innerHTML = shown.map(cardHTML).join("");
+
+  count.textContent =
+    `Showing ${shown.length} of ${items.length} items`;
+
+  if (shown.length === 0) {
+    tourList.textContent = "No matching items found.";
+  }
+}
+
+for (const button of filterbtn) {
+
+  button.addEventListener("click", () => {
+
+    activeCategory = button.dataset.category;
+
+    for (const filter of filterbtn) {
+
+      filter.classList.remove("is-active");
+      filter.setAttribute("aria-pressed", "false");
+
+    }
+
+    button.classList.add("is-active");
+    button.setAttribute("aria-pressed", "true");
+
+    update();
+
+  });
+
+}
+
+searchBox.addEventListener("input", () => {
+
+  query = searchBox.value.toLowerCase().trim();
+
+  update();
+
+});
+
+update();
