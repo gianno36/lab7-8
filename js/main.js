@@ -30,6 +30,23 @@ noteBtn.addEventListener("click", () => {
   noteBtn.setAttribute("aria-expanded", !isHidden);
 });
 
+const themeBtn = document.querySelector("#themeBtn");
+
+themeBtn.addEventListener("click", () => {
+  const root = document.documentElement;
+
+  const goDark =
+    root.getAttribute("data-bs-theme") !== "dark";
+
+  root.setAttribute("data-bs-theme",
+    goDark ? "dark" : "light");
+
+  themeBtn.textContent =
+    goDark ? "Light mode" : "Dark mode";
+
+  themeBtn.setAttribute("aria-pressed", goDark);
+});
+
 // PART C: CARDS FROM THE ARRAY
 // - priceLabel(price): "Free" if 0, "Under $5" if less than 5, else "$" + price.
 // - cardHTML(item): returns the HTML for one card
